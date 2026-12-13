@@ -33,6 +33,7 @@ const opts = {
   cdp: DEFAULT_PORT,
   exe: DEFAULT_CHROME,
   site: DEFAULT_HOME,
+  autoThinking: true,
   stdinJson: false,
   json: false,
 }
@@ -74,6 +75,7 @@ const bridge = new QwenAiBridge({
   chromeExe: opts.exe,
   homeUrl: opts.site,
   timeoutMs: opts.timeoutMs,
+  autoThinking: opts.autoThinking,
 })
 
 try {
@@ -86,6 +88,7 @@ try {
     if (Number(j.cdpPort) > 0) opts.cdp = Number(j.cdpPort)
     if (typeof j.chromeExe === 'string' && j.chromeExe) opts.exe = j.chromeExe
     if (typeof j.homeUrl === 'string' && j.homeUrl) opts.site = j.homeUrl
+    if (j.autoThinking !== undefined) opts.autoThinking = Boolean(j.autoThinking)
   }
 
   if (!opts.prompt || !opts.prompt.trim()) {
@@ -106,6 +109,7 @@ try {
       files: r.files,
       injected_bytes: r.injectedBytes,
       message_chars: r.messageChars,
+      thinking: r.thinking,
     })
   }
 } catch (e) {

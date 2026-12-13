@@ -30,6 +30,12 @@ test('resolveConfig 给出可用默认值', () => {
   assert.equal(c.timeoutMs, 180000)
   assert.equal(c.autoLaunch, true)
   assert.equal(c.appMode, true)
+  assert.equal(c.autoThinking, true)
+})
+
+test('autoThinking 默认开，可以显式关掉', () => {
+  assert.equal(resolveConfig({}).autoThinking, true)
+  assert.equal(resolveConfig({ autoThinking: false }).autoThinking, false)
 })
 
 test('resolveConfig 接受覆盖，并拒绝无效数值', () => {

@@ -67,6 +67,7 @@ chrome.exe --app=https://platform.qianwenai.com/try-ai/chat?models=qwen4-max&ent
 | `timeoutMs` | `180000` | 单次等待上限 |
 | `autoLaunch` | `true` | 端口不通时自动拉起 Chrome |
 | `appMode` | `true` | 用 `--app=` 起独立窗口 |
+| `autoThinking` | `true` | 每次发送前点亮「深度思考」。关掉更快，但复杂逻辑题容易答错 |
 
 ## 平台自身的上传额度
 
@@ -79,6 +80,17 @@ chrome.exe --app=https://platform.qianwenai.com/try-ai/chat?models=qwen4-max&ent
 **输入框清空不能用 `execCommand`。** ProseMirror 不认，得走 Ctrl+A 再 Backspace。
 
 **输入框能接受 14 万字符。** 实测插入 30k 字符只要 36ms，所以注入大文件不是瓶颈。
+
+**「深度思考」的开关状态只能看 class。** 那个按钮没有 `aria-pressed` / `aria-checked`，
+开着是 `bg-neutral-100 text-primary-550`，关着是 `text-neutral-550`。所以判据是
+className 里有没有 `bg-neutral-100`。代价是页面换肤或改 Tailwind 类名时会失效。
+
+**开着深度思考时一个 bubble 里有两个 `.x-markdown`。** 折叠的思考过程在
+`.ant-accordion-group` 里，正文在外面。只取折叠区之外的那个，否则拿到的是思考内容，
+或者生成中那几个点（`...`）。
+
+**导航偶尔会落到 `chrome-error://chromewebdata/`。** 实测遇到过一次，重试就恢复。
+`newChat()` 认这个 URL 并立刻重来一轮，而不是干等到超时。
 
 ## 测试
 

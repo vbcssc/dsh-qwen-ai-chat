@@ -35,3 +35,6 @@
         autoLaunch: true
         # 用 --app=<homeUrl> 起成独立应用窗口（无地址栏、无标签页）
         appMode: true
+        # 每次发送前点亮输入框下方的「深度思考」。默认开：读代码要它先想清楚再答。
+        # 关掉会快一些，但复杂逻辑题容易答错。
+        autoThinking: true
