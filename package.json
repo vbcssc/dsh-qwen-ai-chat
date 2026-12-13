@@ -1,0 +1,43 @@
+{
+  "name": "dsh-qwen-ai-chat",
+  "version": "0.1.0",
+  "description": "把千问 AI 平台的 Qwen4-Max 体验对话接进 DeepSeek Harness：qwen_ai_chat 提问并拿回回答。免登录可用；files 参数会把文件内容读成文本注入消息，让模型看到全文（平台的附件上传只给摘要）。基于 CDP 驱动一个专用 Chrome 配置目录，不需要 API Key。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "qwen",
+    "qwen4-max",
+    "千问",
+    "qianwenai",
+    "chat",
+    "llm",
+    "cdp"
+  ],
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./bridge": "./lib/bridge.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "tools",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "chat": "node tools/chat.mjs",
+    "test": "node --test tests/plugin.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
