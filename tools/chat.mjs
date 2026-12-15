@@ -110,6 +110,7 @@ try {
       injected_bytes: r.injectedBytes,
       message_chars: r.messageChars,
       thinking: r.thinking,
+      usage: r.usage,
     })
   }
 } catch (e) {

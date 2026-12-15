@@ -69,6 +69,30 @@ chrome.exe --app=https://platform.qianwenai.com/try-ai/chat?models=qwen4-max&ent
 | `appMode` | `true` | 用 `--app=` 起独立窗口 |
 | `autoThinking` | `true` | 每次发送前点亮「深度思考」。关掉更快，但复杂逻辑题容易答错 |
 
+## 上下文用量（usage）
+
+Qwen4-Max 把每次回答的用量放在 SSE 流里：`cs-stream.qianwenai.com/sse/console4Json/<id>` 的响应文本中，每个助手消息带
+
+```json
+"usage":{"input_tokens":73,"output_tokens":14,"total_tokens":87}
+```
+
+（嵌在被转义的 JSON 字符串里，原文是 `\"usage\":{...}`。）
+
+页面里 clone 这个响应流会被 app 的 AbortController 打断（`AbortError: signal is aborted without reason`），所以插件不走页面 hook，而是用 CDP 的 `Network` 事件：`Network.enable` 之后盯 `console4Json` 的 requestId，`Network.loadingFinished` 时 `Network.getResponseBody` 取完整 SSE 文本，解析最后一个 usage（流式过程中 output_tokens 会从 1 涨到最终值，取最后一个是最终数字）。
+
+随 `qwen_ai_chat` 返回值给出：
+
+```json
+"usage": {"input_tokens":73,"output_tokens":14,"total_tokens":87,"context_window":1000000,"percent":0.0087,"progress":0.000087}
+```
+
+- `input_tokens` 是本轮输入（含历史上下文），约等于发言当时的上下文长度。
+- `context_window` = 1000000：页面模型信息接口响应里的 `"ModelInfo":{"ContextWindow":1000000,...}`（同一个响应里还有 `contextWindow: 1000000`）。它是导出常量 `QWEN_AI_CONTEXT_WINDOW`，模型换了要改。
+- `percent = total_tokens / context_window × 100`。
+- 每次 `ask()` 发送前清空（`resetUsage()`）；没抓到时返回值里没有 `usage` 字段。
+- render 首行显示「上下文已用 x.xx%」。
+
 ## 平台自身的上传额度
 
 如果手动在窗口里上传（不是用 `files` 参数）：图片 5 个、视频 1 个、文档 1 个、音频 1 个。文档单次限 1 个，要传多个得一轮一轮来。
@@ -92,10 +116,12 @@ className 里有没有 `bg-neutral-100`。代价是页面换肤或改 Tailwind �
 **导航偶尔会落到 `chrome-error://chromewebdata/`。** 实测遇到过一次，重试就恢复。
 `newChat()` 认这个 URL 并立刻重来一轮，而不是干等到超时。
 
+**用量只能从 CDP 取，不能从页面 clone。** 该站回答走 fetch + SSE，`resp.clone().text()` 等流结束时抛 `AbortError: signal is aborted without reason`（app 自己的 AbortController 干的），在页面里 hook fetch/XHR 拿不到正文。CDP 的 `Network.getResponseBody` 在 `loadingFinished` 后能拿到完整 SSE 文本——`CdpSession` 为此加了 `onEvent()` 事件订阅。
+
 ## 测试
 
 ```sh
 node --test tests/plugin.test.mjs
 ```
 
-13 项，全部离线（不连 CDP）：配置合并、工具注册、schema、文件块拼装、路径校验、端口不通时的状态报告。
+22 项，全部离线（不连 CDP）：配置合并、工具注册、schema、文件块拼装、路径校验、端口不通时的状态报告。
